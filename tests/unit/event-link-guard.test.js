@@ -295,7 +295,14 @@ describe("event link guard", () => {
   const loadPopupPage = (userAgent, config = {}) => {
     const context = loadEventHelpers({ withTauri: true, userAgent });
     context.window.pakeConfig = config;
-    context.window.isAuthPopup = (url) => url.includes("accounts.google.com");
+    context.window.isAuthPopup = (url) => {
+      try {
+        const { hostname } = new URL(url);
+        return hostname === "accounts.google.com";
+      } catch {
+        return false;
+      }
+    };
     const popup = { location: { href: "about:blank" }, close: vi.fn() };
     const nativeOpen = vi.fn(() => popup);
     context.window.open = nativeOpen;
