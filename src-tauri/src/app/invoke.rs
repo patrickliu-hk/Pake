@@ -1788,7 +1788,7 @@ mod tests {
         let client = ClientBuilder::new().proxy(rule).build().unwrap();
         runtime.block_on(async {
             client
-                .get("http://downloads.example.test/a.zip")
+                .get("https://downloads.example.test/a.zip")
                 .send()
                 .await
                 .unwrap();
@@ -1799,7 +1799,7 @@ mod tests {
                 .unwrap();
         });
         let requests = server.join().unwrap();
-        assert!(requests[0].starts_with("get http://downloads.example.test/a.zip "));
+        assert!(requests[0].starts_with("get https://downloads.example.test/a.zip "));
         assert!(requests[1].starts_with("get /b.zip "));
     }
 
