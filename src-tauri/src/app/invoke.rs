@@ -1780,6 +1780,10 @@ mod tests {
         // The test server is the proxy too: a proxied request arrives with the
         // absolute URL, a direct one with only the path.
         let (origin, server) = serve_downloads(|_| vec![(200, None), (200, None)]);
+        let mut download_url = origin.join("a.zip").unwrap();
+        download_url
+            .set_host(Some("downloads.example.test"))
+            .unwrap();
         let rule = system_proxy_rule(SystemProxy {
             http: Some(origin.as_str().trim_end_matches('/').to_string()),
             ..SystemProxy::default()
@@ -1787,11 +1791,7 @@ mod tests {
         .unwrap();
         let client = ClientBuilder::new().proxy(rule).build().unwrap();
         runtime.block_on(async {
-            client
-                .get("https://downloads.example.test/a.zip")
-                .send()
-                .await
-                .unwrap();
+            client.get(download_url.clone()).send().await.unwrap();
             client
                 .get(origin.join("b.zip").unwrap())
                 .send()
@@ -1799,7 +1799,7 @@ mod tests {
                 .unwrap();
         });
         let requests = server.join().unwrap();
-        assert!(requests[0].starts_with("get https://downloads.example.test/a.zip "));
+        assert!(requests[0].starts_with(&format!("get {download_url} ")));
         assert!(requests[1].starts_with("get /b.zip "));
     }
 
